@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Amanda Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f2ea;
+      --bg-deep: #ebe1d2;
+      --ink: #1f1d1a;
+      --muted: #5f5a52;
+      --accent: #e66b4a;
+      --accent-deep: #c05436;
+      --card: #fff8ef;
+      --stroke: rgba(31, 29, 26, 0.1);
+      --shadow: 0 18px 40px rgba(31, 29, 26, 0.12);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      font-family: "Space Grotesk", sans-serif;
+      background: radial-gradient(circle at top, #fef7ed 0%, var(--bg) 50%, var(--bg-deep) 100%);
+      color: var(--ink);
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 18% 14%, rgba(230, 107, 74, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(76, 153, 146, 0.18), transparent 50%),
+        radial-gradient(circle at 60% 90%, rgba(240, 187, 96, 0.2), transparent 55%);
+      z-index: 0;
+    }
+
+    body::after {
+      background-image: linear-gradient(120deg, rgba(31, 29, 26, 0.04) 0%, transparent 60%);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      padding: 20px 24px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(140deg, #f08b5b, #e4b55b);
+      display: grid;
+      place-items: center;
+      font-family: "Fraunces", serif;
+      font-size: 20px;
+      color: #2b1a14;
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 {
+      font-family: "Fraunces", serif;
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(31, 29, 26, 0.08);
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .screens {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      padding: 20px 24px calc(120px + env(safe-area-inset-bottom));
+      overflow: hidden;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .screen.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .screen-header h2 {
+      font-family: "Fraunces", serif;
+      font-size: 22px;
+    }
+
+    .screen-header p {
+      margin-top: 4px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: min(100%, 420px);
+      margin: 0 auto;
+    }
+
+    .product-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px;
+      border: 1px solid var(--stroke);
+      box-shadow: 0 12px 28px rgba(31, 29, 26, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: rise 0.5s ease forwards;
+      opacity: 0;
+    }
+
+    .screen.active .product-card {
+      opacity: 1;
+    }
+
+    .product-card:nth-child(1) {
+      animation-delay: 0.05s;
+    }
+
+    .product-card:nth-child(2) {
+      animation-delay: 0.12s;
+    }
+
+    .product-card:nth-child(3) {
+      animation-delay: 0.18s;
+    }
+
+    .product-card:nth-child(4) {
+      animation-delay: 0.24s;
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 70px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #f6e7d7;
+      border: 1px solid rgba(31, 29, 26, 0.06);
+    }
+
+    .product-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .product-card .desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(31, 29, 26, 0.12);
+      background: transparent;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 12px rgba(230, 107, 74, 0.3);
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .duration {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .add-btn {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+      margin-top: auto;
+      width: 100%;
+    }
+
+    .add-btn:hover {
+      transform: translateY(-1px);
+      background: #000;
+    }
+
+    .whatsapp-card,
+    .cart-panel {
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 24px;
+      border: 1px solid rgba(31, 29, 26, 0.08);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .whatsapp-card h3 {
+      font-family: "Fraunces", serif;
+      font-size: 20px;
+    }
+
+    .whatsapp-card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .whatsapp-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(230, 107, 74, 0.12);
+      font-size: 12px;
+      color: var(--accent-deep);
+      display: inline-flex;
+    }
+
+    .cta-btn {
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 22px rgba(230, 107, 74, 0.25);
+    }
+
+    .ghost-btn {
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: transparent;
+      border: 1px dashed rgba(31, 29, 26, 0.2);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .preview {
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 20px;
+      padding: 14px;
+      border: 1px solid rgba(31, 29, 26, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview h4 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .message-box {
+      padding: 12px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid rgba(31, 29, 26, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #f1e6d8;
+      border: none;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 160px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(31, 29, 26, 0.06);
+      font-size: 13px;
+    }
+
+    .cart-item small {
+      color: var(--muted);
+      display: block;
+      font-size: 11px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(31, 29, 26, 0.1);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .cart-summary {
+      border-top: 1px solid rgba(31, 29, 26, 0.08);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cart-summary .row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .cart-summary .total {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(520px, calc(100% - 28px));
+      background: rgba(255, 255, 255, 0.9);
+      border-top: 1px solid rgba(31, 29, 26, 0.08);
+      border-radius: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 10px 12px 16px;
+      gap: 10px;
+      backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--ink);
+      background: rgba(230, 107, 74, 0.15);
+      font-weight: 600;
+    }
+
+    .cart-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px;
+      padding: 0 6px;
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(10px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .screens {
+        padding: 18px 60px calc(130px + env(safe-area-inset-bottom));
+      }
+
+      .topbar {
+        padding: 24px 60px 10px;
+      }
+
+      .bottom-nav {
+        width: min(560px, calc(100% - 80px));
+        border-radius: 999px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px 22px 6px;
+      }
+
+      .badge {
+        align-self: flex-start;
+      }
+
+      .screens {
+        padding: 20px 20px calc(120px + env(safe-area-inset-bottom));
+      }
+
+      .product-card img {
+        height: 64px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="screens">
+      <section class="screen active" id="screen-products" data-screen="products">
+        <div class="product-grid">
+          <article class="product-card" data-product="trizapetide">
+            <img alt="Trizapetide" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 140'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f6b26b'/%3E%3Cstop offset='100%25' stop-color='%23e06666'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='320' height='140' rx='22' fill='url(%23g1)'/%3E%3Ccircle cx='70' cy='70' r='38' fill='%23fff' opacity='0.4'/%3E%3Crect x='120' y='40' width='140' height='60' rx='16' fill='%23fff' opacity='0.6'/%3E%3Ctext x='190' y='78' font-size='20' text-anchor='middle' fill='%232b1a14' font-family='Space Grotesk, sans-serif'%3E10-20 mg%3C/text%3E%3C/svg%3E" />
+            <h3>Trizapetide</h3>
+            <p class="desc">Peptidkur för viktkontroll och energi. Välj styrka för 1–2 månaders kur.</p>
+            <div class="tabs" role="tablist">
+              <button class="tab active" type="button" data-variant="10 mg" data-price="3000" data-duration="1 månads kur">10 mg</button>
+              <button class="tab" type="button" data-variant="20 mg" data-price="4500" data-duration="räcker 2 månader">20 mg</button>
+            </div>
+            <div class="price-row">
+              <span class="price" data-price-label>3 000 kr</span>
+              <span class="duration" data-duration-label>1 månads kur</span>
+            </div>
+            <button class="add-btn" type="button">Lägg i varukorg</button>
+          </article>
+
+          <article class="product-card" data-product="retatrutide">
+            <img alt="Retatrutide" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 140'%3E%3Cdefs%3E%3ClinearGradient id='g2' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2399c24d'/%3E%3Cstop offset='100%25' stop-color='%2361b292'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='320' height='140' rx='22' fill='url(%23g2)'/%3E%3Crect x='30' y='34' width='120' height='72' rx='18' fill='%23fff' opacity='0.6'/%3E%3Crect x='170' y='48' width='110' height='44' rx='14' fill='%23fff' opacity='0.5'/%3E%3Ctext x='225' y='76' font-size='20' text-anchor='middle' fill='%2322361b' font-family='Space Grotesk, sans-serif'%3E10-20 mg%3C/text%3E%3C/svg%3E" />
+            <h3>Retatrutide</h3>
+            <p class="desc">Stabilt peptidval för fettförbränning och fokus. Anpassa efter 1–2 månader.</p>
+            <div class="tabs" role="tablist">
+              <button class="tab active" type="button" data-variant="10 mg" data-price="3500" data-duration="1 månad">10 mg</button>
+              <button class="tab" type="button" data-variant="20 mg" data-price="5500" data-duration="2 månader">20 mg</button>
+            </div>
+            <div class="price-row">
+              <span class="price" data-price-label>3 500 kr</span>
+              <span class="duration" data-duration-label>1 månad</span>
+            </div>
+            <button class="add-btn" type="button">Lägg i varukorg</button>
+          </article>
+
+          <article class="product-card" data-product="nassprej">
+            <img alt="Nässprej" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 140'%3E%3Cdefs%3E%3ClinearGradient id='g3' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f3c969'/%3E%3Cstop offset='100%25' stop-color='%23f28f6b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='320' height='140' rx='22' fill='url(%23g3)'/%3E%3Crect x='50' y='36' width='80' height='68' rx='14' fill='%23fff' opacity='0.65'/%3E%3Crect x='150' y='44' width='120' height='52' rx='14' fill='%23fff' opacity='0.45'/%3E%3Ctext x='210' y='78' font-size='20' text-anchor='middle' fill='%233b2411' font-family='Space Grotesk, sans-serif'%3E30 mg%3C/text%3E%3C/svg%3E" />
+            <h3>Nässprej 30 mg</h3>
+            <p class="desc">Spray för bättre pigment. Smidig daglig rutin med färdig dos.</p>
+            <div class="price-row">
+              <span class="price" data-price-label>800 kr</span>
+              <span class="duration" data-duration-label>Färdig dos</span>
+            </div>
+            <button class="add-btn" type="button" data-variant="30 mg" data-price="800">Lägg i varukorg</button>
+          </article>
+
+          <article class="product-card" data-product="melanotan2">
+            <img alt="Melanotan 2" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 140'%3E%3Cdefs%3E%3ClinearGradient id='g4' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b6bd9'/%3E%3Cstop offset='100%25' stop-color='%23f08b5b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='320' height='140' rx='22' fill='url(%23g4)'/%3E%3Ccircle cx='90' cy='70' r='36' fill='%23fff' opacity='0.45'/%3E%3Crect x='150' y='44' width='120' height='52' rx='14' fill='%23fff' opacity='0.5'/%3E%3Ctext x='210' y='78' font-size='20' text-anchor='middle' fill='%23231f36' font-family='Space Grotesk, sans-serif'%3E10 mg%3C/text%3E%3C/svg%3E" />
+            <h3>Melanotan 2</h3>
+            <p class="desc">Pigmentstöd. 10 mg, vatten och insulinnålar ingår i paketet.</p>
+            <div class="price-row">
+              <span class="price" data-price-label>650 kr</span>
+              <span class="duration" data-duration-label>10 mg</span>
+            </div>
+            <button class="add-btn" type="button" data-variant="10 mg" data-price="650">Lägg i varukorg</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-whatsapp" data-screen="whatsapp">
+        <div class="screen-header">
+          <h2>WhatsApp</h2>
+          <p>Snabbast svar. Skicka ordern så bekräftar vi leverans.</p>
+        </div>
+        <div class="whatsapp-card">
+          <div>
+            <h3>Beställ direkt</h3>
+            <p>Välj produkter, gå till köpkorgen och skicka din ordermall.</p>
+          </div>
+          <span class="whatsapp-pill">Frakt: 100 kr • Skickas spårbart</span>
+          <a class="cta-btn" id="whatsapp-link" href="https://wa.me/46700000000" target="_blank" rel="noopener">Öppna WhatsApp</a>
+        </div>
+        <div class="preview">
+          <h4>Förslag på meddelande</h4>
+          <div class="message-box">
+            <span id="message-preview">Hej! Jag vill beställa: …</span>
+            <button class="copy-btn" type="button" id="copy-template">Kopiera mall</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-cart" data-screen="cart">
+        <div class="screen-header">
+          <h2>Köpkorgen</h2>
+          <p>Allt klart? Skicka ordern via WhatsApp.</p>
+        </div>
+        <div class="cart-panel">
+          <div class="cart-items" id="cart-items"></div>
+          <div class="cart-summary">
+            <div class="row"><span>Delsumma</span><span id="subtotal">0 kr</span></div>
+            <div class="row"><span>Frakt</span><span id="shipping">0 kr</span></div>
+            <div class="row total"><span>Totalt</span><span id="total">0 kr</span></div>
+            <button class="cta-btn" type="button" id="checkout">Skicka beställning via WhatsApp</button>
+            <button class="ghost-btn" type="button" id="clear-cart">Töm varukorg</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-target="products" type="button">Produkter</button>
+      <button class="nav-btn" data-target="whatsapp" type="button">Före- och Efter bilder</button>
+      <button class="nav-btn" data-target="cart" type="button">Köpkorgen <span class="cart-count" id="cart-count">0</span></button>
+    </nav>
+  </div>
+
+  <script>
+    const whatsappNumber = "46700000000";
+    const shippingCost = 100;
+    const cart = new Map();
+
+    const formatPrice = (value) =>
+      new Intl.NumberFormat("sv-SE").format(value) + " kr";
+
+    const updateWhatsAppLink = (message) => {
+      const base = `https://wa.me/${whatsappNumber}`;
+      const link = message ? `${base}?text=${encodeURIComponent(message)}` : base;
+      document.getElementById("whatsapp-link").href = link;
+      return link;
+    };
+
+    const buildOrderMessage = () => {
+      if (cart.size === 0) {
+        return "Hej! Jag vill beställa:";
+      }
+      const lines = ["Hej! Jag vill beställa:"];
+      cart.forEach((item) => {
+        lines.push(`${item.name} ${item.variant} x${item.qty} (${formatPrice(item.price * item.qty)})`);
+      });
+      const subtotal = [...cart.values()].reduce((sum, item) => sum + item.price * item.qty, 0);
+      const total = subtotal + shippingCost;
+      lines.push(`Frakt: ${formatPrice(shippingCost)}`);
+      lines.push(`Totalt: ${formatPrice(total)}`);
+      return lines.join("\n");
+    };
+
+    const updateCartUI = () => {
+      const itemsContainer = document.getElementById("cart-items");
+      const subtotalEl = document.getElementById("subtotal");
+      const shippingEl = document.getElementById("shipping");
+      const totalEl = document.getElementById("total");
+      const countEl = document.getElementById("cart-count");
+
+      itemsContainer.innerHTML = "";
+      let subtotal = 0;
+      let count = 0;
+
+      if (cart.size === 0) {
+        itemsContainer.innerHTML = "<div class='cart-item'>Varukorgen är tom.</div>";
+      } else {
+        cart.forEach((item) => {
+          subtotal += item.price * item.qty;
+          count += item.qty;
+          const row = document.createElement("div");
+          row.className = "cart-item";
+          row.innerHTML = `
+            <div>
+              <strong>${item.name}</strong>
+              <small>${item.variant}</small>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" data-action="dec" data-key="${item.key}">-</button>
+              <span>${item.qty}</span>
+              <button class="qty-btn" data-action="inc" data-key="${item.key}">+</button>
+            </div>
+            <div>${formatPrice(item.price * item.qty)}</div>
+          `;
+          itemsContainer.appendChild(row);
+        });
+      }
+
+      const shipping = cart.size === 0 ? 0 : shippingCost;
+      subtotalEl.textContent = formatPrice(subtotal);
+      shippingEl.textContent = formatPrice(shipping);
+      totalEl.textContent = formatPrice(subtotal + shipping);
+      countEl.textContent = count.toString();
+
+      const message = buildOrderMessage();
+      const preview = document.getElementById("message-preview");
+      preview.textContent = message.replace(/\n/g, " | ");
+      updateWhatsAppLink(message);
+    };
+
+    const addToCart = (name, variant, price) => {
+      const key = `${name}-${variant}`;
+      const existing = cart.get(key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.set(key, { key, name, variant, price, qty: 1 });
+      }
+      updateCartUI();
+    };
+
+    document.querySelectorAll(".product-card").forEach((card) => {
+      const tabs = card.querySelectorAll(".tab");
+      const priceLabel = card.querySelector("[data-price-label]");
+      const durationLabel = card.querySelector("[data-duration-label]");
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((btn) => btn.classList.remove("active"));
+          tab.classList.add("active");
+          const price = Number(tab.dataset.price);
+          priceLabel.textContent = formatPrice(price);
+          durationLabel.textContent = tab.dataset.duration || "";
+        });
+      });
+
+      card.querySelector(".add-btn").addEventListener("click", (event) => {
+        const activeTab = card.querySelector(".tab.active");
+        const variant = activeTab ? activeTab.dataset.variant : event.currentTarget.dataset.variant;
+        const price = activeTab ? Number(activeTab.dataset.price) : Number(event.currentTarget.dataset.price);
+        const name = card.querySelector("h3").textContent;
+        addToCart(name, variant, price);
+      });
+    });
+
+    document.getElementById("cart-items").addEventListener("click", (event) => {
+      const btn = event.target.closest(".qty-btn");
+      if (!btn) return;
+      const key = btn.dataset.key;
+      const item = cart.get(key);
+      if (!item) return;
+      if (btn.dataset.action === "inc") {
+        item.qty += 1;
+      } else {
+        item.qty -= 1;
+        if (item.qty <= 0) {
+          cart.delete(key);
+        }
+      }
+      updateCartUI();
+    });
+
+    document.getElementById("clear-cart").addEventListener("click", () => {
+      cart.clear();
+      updateCartUI();
+    });
+
+    document.getElementById("checkout").addEventListener("click", () => {
+      const message = buildOrderMessage();
+      const link = updateWhatsAppLink(message);
+      window.open(link, "_blank");
+    });
+
+    document.getElementById("copy-template").addEventListener("click", async () => {
+      const message = buildOrderMessage();
+      try {
+        await navigator.clipboard.writeText(message);
+      } catch (error) {
+        console.error("Kunde inte kopiera", error);
+      }
+    });
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.target;
+        document.querySelectorAll(".nav-btn").forEach((nav) => nav.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".screen").forEach((screen) => {
+          screen.classList.toggle("active", screen.dataset.screen === target);
+        });
+      });
+    });
+
+    updateCartUI();
+  </script>
+</body>
+</html>
